@@ -10,6 +10,10 @@ app.use(cors());
 app.use(express.json());
 
 // Health check / root
+app.get('/', (req, res) => {
+  res.json({ status: 'OK', message: 'VSCMS API is running.' });
+});
+
 app.get('/api/health', (req, res) => {
   res.json({ status: 'OK', message: 'VSCMS API is running.' });
 });
