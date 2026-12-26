@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '../../api/axios';
 import StatusBadge from '../../components/StatusBadge';
+import { getBookingServices } from '../../utils/bookingServices';
 import FormField from '../../components/FormField';
 
 const JobDetail = () => {
@@ -167,11 +168,16 @@ const JobDetail = () => {
           </div>
 
           <div style={{ background: '#eff6ff', padding: '16px', borderRadius: '10px', border: '1px solid #bfdbfe' }}>
-            <div style={{ fontSize: '11px', textTransform: 'uppercase', color: '#1d4ed8', fontWeight: 700 }}>Service Requested</div>
-            <div style={{ fontWeight: 800, fontSize: '17px', color: '#1e3a8a', marginTop: '2px' }}>
-              {job.serviceType?.name}
+            <div style={{ fontSize: '11px', textTransform: 'uppercase', color: '#1d4ed8', fontWeight: 700 }}>
+              Services Requested ({getBookingServices(job).length})
             </div>
-            <div style={{ fontSize: '13px', color: '#64748b', marginTop: '2px' }}>{job.serviceType?.description}</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '4px' }}>
+              {getBookingServices(job).map((st) => (
+                <div key={st._id} style={{ fontWeight: 700, fontSize: '15px', color: '#1e3a8a' }}>
+                  • {st.name}
+                </div>
+              ))}
+            </div>
           </div>
 
           <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '10px', border: '1px solid #e2e8f0' }}>

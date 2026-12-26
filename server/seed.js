@@ -95,19 +95,53 @@ const seedData = async () => {
 
     console.log('Created 2 Vehicles for Customer.');
 
-    // 5. Create 7 Service Types
+    // 5. Create Vehicle-Specific Service Types (7 common packages per vehicle type, priced by size)
     const serviceTypesData = [
-      { name: 'General Service', description: 'Comprehensive checkup, oil top-up, filter cleaning and tune-up.', basePrice: 2499 },
-      { name: 'Oil Change', description: 'Engine oil replacement with genuine grade oil and filter change.', basePrice: 999 },
-      { name: 'Brake Repair', description: 'Brake pad inspection, disc cleaning, and brake fluid check.', basePrice: 1499 },
-      { name: 'Tyre Replacement', description: 'Tyre removal, new tyre mounting, and pressure calibration.', basePrice: 3200 },
-      { name: 'Battery Check', description: 'Battery voltage testing, terminal cleanup, and health report.', basePrice: 499 },
-      { name: 'AC Service', description: 'Cooling coil cleanup, gas check, and cabin filter servicing.', basePrice: 1899 },
-      { name: 'Wheel Alignment', description: 'Computerized wheel alignment and balancing.', basePrice: 799 },
+      // Bike Services (Two-Wheeler)
+      { vehicleType: 'Bike', name: 'General Bike Service', description: 'Complete two-wheeler inspection, carb/FI cleaning, and cable lubrication.', basePrice: 999 },
+      { vehicleType: 'Bike', name: 'Bike Oil Change', description: '4T engine oil replacement and oil strainer cleaning.', basePrice: 549 },
+      { vehicleType: 'Bike', name: 'Bike Brake & Shoe Service', description: 'Disc pad / drum shoe inspection, adjustment, and fluid check.', basePrice: 499 },
+      { vehicleType: 'Bike', name: 'Chain & Sprocket Service', description: 'Chain cleaning, tension adjustment, and heavy-duty lubrication.', basePrice: 349 },
+      { vehicleType: 'Bike', name: 'Bike Tyre Replacement', description: 'Front/rear tyre replacement, tube/valve check, and balancing.', basePrice: 1650 },
+      { vehicleType: 'Bike', name: 'Bike Battery Check', description: 'Battery voltage test, terminal cleaning, and charging check.', basePrice: 299 },
+      { vehicleType: 'Bike', name: 'Spark Plug & Air Filter Tune-Up', description: 'Spark plug replacement, air filter cleaning, and idling calibration.', basePrice: 649 },
+
+      // Rickshaw Services (Three-Wheeler)
+      { vehicleType: 'Rickshaw', name: 'General Rickshaw Service', description: 'Full three-wheeler checkup, chassis greasing, and engine tune-up.', basePrice: 1499 },
+      { vehicleType: 'Rickshaw', name: 'Rickshaw Oil & Filter Change', description: 'Engine & transmission oil replacement with filter cleaning.', basePrice: 849 },
+      { vehicleType: 'Rickshaw', name: 'Rickshaw Brake Drum Overhaul', description: 'All-wheel brake shoe inspection, drum cleaning, and cable adjustment.', basePrice: 799 },
+      { vehicleType: 'Rickshaw', name: 'Clutch & Gear Cable Service', description: 'Clutch plate inspection, gear linkage lubrication, and cable replacement.', basePrice: 699 },
+      { vehicleType: 'Rickshaw', name: 'Rickshaw Tyre Replacement', description: 'Three-wheel tyre mounting, tube check, and pressure calibration.', basePrice: 2200 },
+      { vehicleType: 'Rickshaw', name: 'Rickshaw Battery & Wiring Check', description: 'Battery health check, starter motor test, and wiring inspection.', basePrice: 449 },
+      { vehicleType: 'Rickshaw', name: 'CNG / Fuel System Inspection', description: 'CNG regulator check, hose leak test, and fuel line cleaning.', basePrice: 899 },
+
+      // Car Services (Four-Wheeler)
+      { vehicleType: 'Car', name: 'General Car Service', description: 'Comprehensive 40-point checkup, oil top-up, filter cleaning, and tune-up.', basePrice: 2999 },
+      { vehicleType: 'Car', name: 'Engine Oil & Filter Change', description: 'Synthetic engine oil replacement with OEM oil filter change.', basePrice: 1499 },
+      { vehicleType: 'Car', name: 'Car Brake Repair', description: 'Front & rear brake pad inspection, disc cleaning, and brake fluid top-up.', basePrice: 1899 },
+      { vehicleType: 'Car', name: 'Car Tyre Replacement', description: 'Tyre removal, new tubeless tyre mounting, and pressure calibration.', basePrice: 3800 },
+      { vehicleType: 'Car', name: 'Car Battery Check', description: 'Battery load testing, terminal cleanup, and charging system check.', basePrice: 499 },
+      { vehicleType: 'Car', name: 'AC Service & Gas Refill', description: 'Cooling coil cleanup, refrigerant pressure check, and cabin filter service.', basePrice: 1999 },
+      { vehicleType: 'Car', name: 'Wheel Alignment & Balancing', description: 'Computerized 4-wheel alignment and dynamic wheel balancing.', basePrice: 899 },
+
+      // Bus Services (Heavy Commercial Vehicle)
+      { vehicleType: 'Bus', name: 'General Bus Service & Safety Check', description: 'Heavy-duty multi-point chassis, engine, and safety inspection.', basePrice: 7999 },
+      { vehicleType: 'Bus', name: 'Heavy-Duty Oil & Filter Change', description: 'High-capacity diesel engine oil replacement with dual filter service.', basePrice: 4499 },
+      { vehicleType: 'Bus', name: 'Air Brake & Drum Overhaul', description: 'Pneumatic air brake line check, slack adjuster, and drum shoe service.', basePrice: 5499 },
+      { vehicleType: 'Bus', name: 'Bus Tyre Replacement & Rotation', description: 'Heavy commercial tyre mounting, wheel nut torquing, and rotation.', basePrice: 9500 },
+      { vehicleType: 'Bus', name: 'Dual Battery & Electrical Check', description: '24V dual-battery load test, alternator check, and harness inspection.', basePrice: 1299 },
+      { vehicleType: 'Bus', name: 'Bus AC & HVAC System Service', description: 'Roof-mounted HVAC compressor check, duct cleaning, and refrigerant refill.', basePrice: 4999 },
+      { vehicleType: 'Bus', name: 'Suspension & Wheel Alignment', description: 'Leaf spring / air suspension inspection and heavy-axle wheel alignment.', basePrice: 3499 },
     ];
 
     const serviceTypes = await ServiceType.insertMany(serviceTypesData);
-    console.log('Created 7 Service Types.');
+    console.log(`Created ${serviceTypes.length} Vehicle-Specific Service Types.`);
+
+    const carGeneral = serviceTypes.find((s) => s.vehicleType === 'Car' && s.name === 'General Car Service');
+    const carAc = serviceTypes.find((s) => s.vehicleType === 'Car' && s.name === 'AC Service & Gas Refill');
+    const carBrake = serviceTypes.find((s) => s.vehicleType === 'Car' && s.name === 'Car Brake Repair');
+    const bikeOil = serviceTypes.find((s) => s.vehicleType === 'Bike' && s.name === 'Bike Oil Change');
+    const bikeChain = serviceTypes.find((s) => s.vehicleType === 'Bike' && s.name === 'Chain & Sprocket Service');
 
     // 6. Create 3 Bookings in different statuses
     const now = new Date();
@@ -120,29 +154,29 @@ const seedData = async () => {
     const past5Days = new Date(now);
     past5Days.setDate(past5Days.getDate() - 5);
 
-    // Booking 1: Pending (Future date)
+    // Booking 1: Pending (Future date, Car with multiple services)
     const booking1 = await Booking.create({
       customer: customer._id,
       vehicle: vehicle1._id,
-      serviceType: serviceTypes[0]._id, // General Service
+      serviceTypes: [carGeneral._id, carAc._id],
       preferredDate: tomorrow,
-      notes: 'Slight squeaking sound from rear wheels on high speed.',
+      notes: 'Slight squeaking sound from rear wheels and weak AC cooling.',
       status: 'Pending',
       statusHistory: [
         { status: 'Pending', at: now },
       ],
     });
 
-    // Booking 2: In Progress (Assigned to mech1)
+    // Booking 2: In Progress (Assigned to mech1, Bike with multiple services)
     const booking2 = await Booking.create({
       customer: customer._id,
       vehicle: vehicle2._id,
-      serviceType: serviceTypes[1]._id, // Oil Change
+      serviceTypes: [bikeOil._id, bikeChain._id],
       preferredDate: past2Days,
-      notes: 'Regular engine oil service needed.',
+      notes: 'Regular engine oil service and chain slack adjustment needed.',
       status: 'In Progress',
       mechanic: mech1._id,
-      mechanicNote: 'Engine oil drained, replacing oil filter now.',
+      mechanicNote: 'Engine oil drained, replacing oil filter and tightening chain now.',
       statusHistory: [
         { status: 'Pending', at: past2Days },
         { status: 'Assigned', at: past2Days },
@@ -150,11 +184,11 @@ const seedData = async () => {
       ],
     });
 
-    // Booking 3: Completed (Assigned to mech2)
+    // Booking 3: Completed (Assigned to mech2, Car)
     const booking3 = await Booking.create({
       customer: customer._id,
       vehicle: vehicle1._id,
-      serviceType: serviceTypes[2]._id, // Brake Repair
+      serviceTypes: [carBrake._id],
       preferredDate: past5Days,
       notes: 'Front brake lever feeling loose.',
       status: 'Completed',
@@ -171,7 +205,7 @@ const seedData = async () => {
     console.log('Created 3 Sample Bookings (Pending, In Progress, Completed).');
 
     // 7. Create Invoice for the Completed Booking
-    const subtotal3 = 1499 + 650; // Base service + Front brake pads
+    const subtotal3 = carBrake.basePrice + 650; // Base service + Front brake pads
     const taxAmount3 = Math.round((subtotal3 * 0.18) * 100) / 100;
     const total3 = Math.round((subtotal3 + taxAmount3) * 100) / 100;
 
@@ -179,7 +213,7 @@ const seedData = async () => {
       booking: booking3._id,
       customer: customer._id,
       items: [
-        { description: 'Brake Repair (Base Service)', amount: 1499 },
+        { description: `${carBrake.name} (Base Service)`, amount: carBrake.basePrice },
         { description: 'Front Brake Pads OEM Set', amount: 650 },
       ],
       subtotal: subtotal3,

@@ -1,11 +1,17 @@
 const ServiceType = require('../models/ServiceType');
 
-// @desc    Get all service types
+// @desc    Get all service types (optionally filtered by vehicleType)
 // @route   GET /api/service-types
 // @access  Private (Any logged-in user)
 const getServiceTypes = async (req, res) => {
   try {
-    const serviceTypes = await ServiceType.find().sort({ name: 1 });
+    const { vehicleType } = req.query;
+    const filter = {};
+    if (vehicleType && ['Bike', 'Rickshaw', 'Car', 'Bus'].includes(vehicleType)) {
+      filter.vehicleType = vehicleType;
+    }
+
+    const serviceTypes = await ServiceType.find(filter).sort({ basePrice: 1, name: 1 });
     return res.json(serviceTypes);
   } catch (error) {
     console.error('getServiceTypes error:', error);

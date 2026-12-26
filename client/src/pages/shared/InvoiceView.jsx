@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import StatusBadge from '../../components/StatusBadge';
+import { getBookingServicesLabel } from '../../utils/bookingServices';
 
 const InvoiceView = () => {
   const { id } = useParams();
@@ -110,7 +111,7 @@ const InvoiceView = () => {
               {invoice.booking?.vehicle?.make} {invoice.booking?.vehicle?.model} ({invoice.booking?.vehicle?.type})
             </div>
             <div style={{ fontSize: '13px', color: '#2563eb', fontWeight: 600 }}>
-              Package: {invoice.booking?.serviceType?.name}
+              Packages: {getBookingServicesLabel(invoice.booking)}
             </div>
           </div>
         </div>

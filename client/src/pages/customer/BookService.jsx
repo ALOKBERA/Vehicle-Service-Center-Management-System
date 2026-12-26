@@ -8,7 +8,7 @@ const BookService = () => {
   const [serviceTypes, setServiceTypes] = useState([]);
   const [formData, setFormData] = useState({
     vehicleId: '',
-    serviceTypeId: '',
+    serviceTypeIds: [],
     preferredDate: '',
     notes: '',
   });
@@ -29,12 +29,9 @@ const BookService = () => {
         setVehicles(vehRes.data);
         setServiceTypes(srvRes.data);
 
-        // Preselect first if available
+        // Preselect first vehicle if available
         if (vehRes.data.length > 0) {
           setFormData((prev) => ({ ...prev, vehicleId: vehRes.data[0]._id }));
-        }
-        if (srvRes.data.length > 0) {
-          setFormData((prev) => ({ ...prev, serviceTypeId: srvRes.data[0]._id }));
         }
       } catch (err) {
         setError('Failed to load vehicle or service list.');
@@ -51,6 +48,30 @@ const BookService = () => {
     if (error) setError('');
   };
 
+  const handleSelectVehicle = (vehicle) => {
+    const prevVehicle = vehicles.find((v) => v._id === formData.vehicleId);
+    const typeChanged = !prevVehicle || prevVehicle.type !== vehicle.type;
+    setFormData((prev) => ({
+      ...prev,
+      vehicleId: vehicle._id,
+      serviceTypeIds: typeChanged ? [] : prev.serviceTypeIds,
+    }));
+    if (error) setError('');
+  };
+
+  const handleToggleService = (serviceId) => {
+    setFormData((prev) => {
+      const exists = prev.serviceTypeIds.includes(serviceId);
+      return {
+        ...prev,
+        serviceTypeIds: exists
+          ? prev.serviceTypeIds.filter((id) => id !== serviceId)
+          : [...prev.serviceTypeIds, serviceId],
+      };
+    });
+    if (error) setError('');
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -59,8 +80,8 @@ const BookService = () => {
       setError('Please select a vehicle.');
       return;
     }
-    if (!formData.serviceTypeId) {
-      setError('Please select a service type.');
+    if (formData.serviceTypeIds.length === 0) {
+      setError('Please select at least one service package.');
       return;
     }
     if (!formData.preferredDate) {
@@ -85,9 +106,15 @@ const BookService = () => {
 
   const todayStr = new Date().toISOString().split('T')[0];
   const selectedVehicle = vehicles.find((v) => v._id === formData.vehicleId);
-  const selectedService = serviceTypes.find((s) => s._id === formData.serviceTypeId);
-  const estimatedGst = selectedService ? (selectedService.basePrice * 0.18) : 0;
-  const estimatedTotal = selectedService ? (selectedService.basePrice + estimatedGst) : 0;
+  const availableServices = selectedVehicle
+    ? serviceTypes.filter((s) => s.vehicleType === selectedVehicle.type)
+    : [];
+  const selectedServices = availableServices.filter((s) =>
+    formData.serviceTypeIds.includes(s._id)
+  );
+  const baseTotal = selectedServices.reduce((sum, s) => sum + Number(s.basePrice || 0), 0);
+  const estimatedGst = baseTotal * 0.18;
+  const estimatedTotal = baseTotal + estimatedGst;
 
   return (
     <div>
@@ -132,7 +159,7 @@ const BookService = () => {
                   {vehicles.map((v) => (
                     <div
                       key={v._id}
-                      onClick={() => setFormData({ ...formData, vehicleId: v._id })}
+                      onClick={() => handleSelectVehicle(v)}
                       className={`service-choice-card ${formData.vehicleId === v._id ? 'selected' : ''}`}
                       style={{ padding: '14px' }}
                     >
@@ -152,32 +179,60 @@ const BookService = () => {
 
               {/* Step 2: Service Selection */}
               <div className="card">
-                <h2 className="card-title" style={{ marginBottom: '16px' }}>
-                  <span style={{ width: '26px', height: '26px', borderRadius: '50%', background: '#2563eb', color: '#ffffff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px' }}>
-                    2
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
+                  <h2 className="card-title" style={{ marginBottom: 0 }}>
+                    <span style={{ width: '26px', height: '26px', borderRadius: '50%', background: '#2563eb', color: '#ffffff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px' }}>
+                      2
+                    </span>
+                    Choose Service Packages
+                    {selectedVehicle && (
+                      <span style={{ fontSize: '12px', background: '#eff6ff', color: '#2563eb', padding: '2px 8px', borderRadius: '4px', fontWeight: 600 }}>
+                        {selectedVehicle.type} Services
+                      </span>
+                    )}
+                  </h2>
+                  <span style={{ fontSize: '12px', color: '#64748b' }}>
+                    Select one or more packages
                   </span>
-                  Choose Service Package
-                </h2>
-
-                <div className="service-select-grid">
-                  {serviceTypes.map((st) => (
-                    <div
-                      key={st._id}
-                      onClick={() => setFormData({ ...formData, serviceTypeId: st._id })}
-                      className={`service-choice-card ${formData.serviceTypeId === st._id ? 'selected' : ''}`}
-                    >
-                      <div>
-                        <div style={{ fontWeight: 700, fontSize: '16px', color: '#0f172a' }}>{st.name}</div>
-                        <div style={{ fontSize: '13px', color: '#64748b', marginTop: '4px', lineHeight: 1.4 }}>
-                          {st.description}
-                        </div>
-                      </div>
-                      <div className="service-choice-price">
-                        ₹{st.basePrice}
-                      </div>
-                    </div>
-                  ))}
                 </div>
+
+                {availableServices.length === 0 ? (
+                  <div className="state-message" style={{ padding: '24px' }}>
+                    No service packages available for this vehicle type.
+                  </div>
+                ) : (
+                  <div className="service-select-grid">
+                    {availableServices.map((st) => {
+                      const isSelected = formData.serviceTypeIds.includes(st._id);
+                      return (
+                        <div
+                          key={st._id}
+                          onClick={() => handleToggleService(st._id)}
+                          className={`service-choice-card ${isSelected ? 'selected' : ''}`}
+                        >
+                          <div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                              <div style={{ fontWeight: 700, fontSize: '16px', color: '#0f172a' }}>{st.name}</div>
+                              <input
+                                type="checkbox"
+                                checked={isSelected}
+                                onChange={() => {}}
+                                aria-label={`Select ${st.name}`}
+                                style={{ width: '16px', height: '16px', accentColor: '#2563eb', cursor: 'pointer' }}
+                              />
+                            </div>
+                            <div style={{ fontSize: '13px', color: '#64748b', marginTop: '4px', lineHeight: 1.4 }}>
+                              {st.description}
+                            </div>
+                          </div>
+                          <div className="service-choice-price">
+                            ₹{st.basePrice}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               {/* Step 3: Date & Notes */}
@@ -225,18 +280,28 @@ const BookService = () => {
                 </div>
               )}
 
-              {selectedService && (
-                <div style={{ marginBottom: '16px' }}>
-                  <div style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', color: '#64748b' }}>Service Type</div>
-                  <div style={{ fontWeight: 700, fontSize: '15px', color: '#2563eb' }}>{selectedService.name}</div>
-                  <div style={{ fontSize: '13px', color: '#64748b' }}>Base Price: ₹{selectedService.basePrice}</div>
+              <div style={{ marginBottom: '16px' }}>
+                <div style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', color: '#64748b', marginBottom: '6px' }}>
+                  Selected Services ({selectedServices.length})
                 </div>
-              )}
+                {selectedServices.length === 0 ? (
+                  <div style={{ fontSize: '13px', color: '#94a3b8' }}>No service packages selected yet.</div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    {selectedServices.map((s) => (
+                      <div key={s._id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px' }}>
+                        <span style={{ fontWeight: 600, color: '#2563eb' }}>{s.name}</span>
+                        <span style={{ color: '#334155', fontWeight: 600 }}>₹{s.basePrice}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
 
               <div style={{ borderTop: '1px dashed #cbd5e1', paddingTop: '12px', marginBottom: '16px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', marginBottom: '4px' }}>
-                  <span>Base Service:</span>
-                  <span>₹{selectedService ? selectedService.basePrice.toFixed(2) : '0.00'}</span>
+                  <span>Base Services Total:</span>
+                  <span>₹{baseTotal.toFixed(2)}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#64748b', marginBottom: '8px' }}>
                   <span>Est. GST (18%):</span>

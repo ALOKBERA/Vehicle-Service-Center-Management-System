@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '../../api/axios';
 import StatusBadge from '../../components/StatusBadge';
+import { getBookingServicesLabel, getBookingBaseTotal } from '../../utils/bookingServices';
 import Table from '../../components/Table';
 
 const VehicleHistory = () => {
@@ -70,9 +71,9 @@ const VehicleHistory = () => {
             <tr key={booking._id}>
               <td>{new Date(booking.preferredDate).toLocaleDateString()}</td>
               <td>
-                <strong>{booking.serviceType?.name}</strong>
+                <strong>{getBookingServicesLabel(booking)}</strong>
               </td>
-              <td>₹{booking.serviceType?.basePrice}</td>
+              <td>₹{getBookingBaseTotal(booking)}</td>
               <td>{booking.mechanic ? booking.mechanic.name : '—'}</td>
               <td>
                 <StatusBadge status={booking.status} />

@@ -12,7 +12,9 @@ const createInvoice = async (req, res) => {
       return res.status(400).json({ message: 'Booking ID is required.' });
     }
 
-    const booking = await Booking.findById(bookingId).populate('serviceType');
+    const booking = await Booking.findById(bookingId)
+      .populate('serviceTypes')
+      .populate('serviceType');
     if (!booking) {
       return res.status(404).json({ message: 'Booking not found.' });
     }
@@ -26,13 +28,18 @@ const createInvoice = async (req, res) => {
       return res.status(400).json({ message: 'An invoice for this booking has already been created.' });
     }
 
-    // Base item from service type
-    const items = [
-      {
-        description: `${booking.serviceType.name} (Base Service)`,
-        amount: Number(booking.serviceType.basePrice),
-      },
-    ];
+    // Base items from selected service types (with fallback to legacy single serviceType)
+    const selectedServices =
+      booking.serviceTypes && booking.serviceTypes.length > 0
+        ? booking.serviceTypes
+        : booking.serviceType
+          ? [booking.serviceType]
+          : [];
+
+    const items = selectedServices.map((st) => ({
+      description: `${st.name} (Base Service)`,
+      amount: Number(st.basePrice),
+    }));
 
     // Additional extra line items
     if (Array.isArray(extraItems)) {
@@ -68,6 +75,7 @@ const createInvoice = async (req, res) => {
         path: 'booking',
         populate: [
           { path: 'vehicle' },
+          { path: 'serviceTypes' },
           { path: 'serviceType' },
           { path: 'mechanic', select: 'name phone' },
         ],
@@ -99,6 +107,7 @@ const getInvoices = async (req, res) => {
         path: 'booking',
         populate: [
           { path: 'vehicle' },
+          { path: 'serviceTypes' },
           { path: 'serviceType' },
           { path: 'mechanic', select: 'name phone' },
         ],
@@ -123,6 +132,7 @@ const getInvoiceById = async (req, res) => {
         path: 'booking',
         populate: [
           { path: 'vehicle' },
+          { path: 'serviceTypes' },
           { path: 'serviceType' },
           { path: 'mechanic', select: 'name phone' },
         ],
@@ -175,6 +185,7 @@ const markInvoicePaid = async (req, res) => {
         path: 'booking',
         populate: [
           { path: 'vehicle' },
+          { path: 'serviceTypes' },
           { path: 'serviceType' },
           { path: 'mechanic', select: 'name phone' },
         ],

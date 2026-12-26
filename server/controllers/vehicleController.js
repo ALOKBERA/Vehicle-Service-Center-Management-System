@@ -153,7 +153,8 @@ const getVehicleHistory = async (req, res) => {
     }
 
     const bookings = await Booking.find({ vehicle: vehicle._id })
-      .populate('serviceType', 'name basePrice')
+      .populate('serviceTypes', 'name basePrice vehicleType')
+      .populate('serviceType', 'name basePrice vehicleType')
       .populate('mechanic', 'name phone')
       .sort({ createdAt: -1 });
 

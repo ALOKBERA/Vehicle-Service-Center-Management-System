@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/axios';
 import StatusBadge from '../../components/StatusBadge';
+import { getBookingServicesLabel, getBookingBaseTotal } from '../../utils/bookingServices';
 import Table from '../../components/Table';
 
 const MyBookings = () => {
@@ -111,9 +112,9 @@ const MyBookings = () => {
                   {booking.vehicle?.make} {booking.vehicle?.model}
                 </div>
               </td>
-              <td>{booking.serviceType?.name}</td>
+              <td>{getBookingServicesLabel(booking)}</td>
               <td>
-                <span style={{ fontWeight: 600, color: '#2563eb' }}>₹{booking.serviceType?.basePrice}</span>
+                <span style={{ fontWeight: 600, color: '#2563eb' }}>₹{getBookingBaseTotal(booking)}</span>
               </td>
               <td>
                 <StatusBadge status={booking.status} />

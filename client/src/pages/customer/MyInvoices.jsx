@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/axios';
 import StatusBadge from '../../components/StatusBadge';
+import { getBookingServicesLabel } from '../../utils/bookingServices';
 import Table from '../../components/Table';
 
 const MyInvoices = () => {
@@ -58,7 +59,7 @@ const MyInvoices = () => {
                   {inv.booking?.vehicle?.make} {inv.booking?.vehicle?.model}
                 </div>
               </td>
-              <td>{inv.booking?.serviceType?.name}</td>
+              <td>{getBookingServicesLabel(inv.booking)}</td>
               <td>
                 <span style={{ fontWeight: 800, fontSize: '15px', color: '#0f172a' }}>
                   ₹{inv.total.toFixed(2)}

@@ -104,7 +104,8 @@ const VehicleForm = () => {
             >
               <option value="Car">Car</option>
               <option value="Bike">Bike</option>
-              <option value="Other">Other</option>
+              <option value="Rickshaw">Rickshaw</option>
+              <option value="Bus">Bus</option>
             </FormField>
 
             <FormField

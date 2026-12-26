@@ -15,6 +15,12 @@ const serviceTypeSchema = new mongoose.Schema({
     required: [true, 'Base price is required'],
     min: 0,
   },
+  vehicleType: {
+    type: String,
+    enum: ['Bike', 'Rickshaw', 'Car', 'Bus'],
+    required: [true, 'Vehicle type is required'],
+    default: 'Car',
+  },
 });
 
 module.exports = mongoose.model('ServiceType', serviceTypeSchema);

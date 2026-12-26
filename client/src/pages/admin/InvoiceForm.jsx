@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import api from '../../api/axios';
+import { getBookingServices, getBookingServicesLabel, getBookingBaseTotal } from '../../utils/bookingServices';
 import FormField from '../../components/FormField';
 
 const InvoiceForm = () => {
@@ -61,7 +62,8 @@ const InvoiceForm = () => {
     );
   }
 
-  const baseServicePrice = booking.serviceType?.basePrice || 0;
+  const selectedServices = getBookingServices(booking);
+  const baseServicePrice = getBookingBaseTotal(booking);
   const extraItemsTotal = extraItems.reduce((sum, item) => sum + item.amount, 0);
   const subtotal = baseServicePrice + extraItemsTotal;
   const taxAmount = Math.round((subtotal * 0.18) * 100) / 100;
@@ -110,9 +112,9 @@ const InvoiceForm = () => {
             </div>
           </div>
           <div>
-            <div style={{ fontSize: '12px', textTransform: 'uppercase', color: '#64748b', fontWeight: 600 }}>Completed Service</div>
-            <div style={{ fontWeight: 600 }}>{booking.serviceType?.name}</div>
-            <div style={{ fontSize: '13px', color: '#475569' }}>Base Price: ₹{baseServicePrice}</div>
+            <div style={{ fontSize: '12px', textTransform: 'uppercase', color: '#64748b', fontWeight: 600 }}>Completed Services</div>
+            <div style={{ fontWeight: 600 }}>{getBookingServicesLabel(booking)}</div>
+            <div style={{ fontSize: '13px', color: '#475569' }}>Base Total: ₹{baseServicePrice}</div>
           </div>
         </div>
 
@@ -128,13 +130,15 @@ const InvoiceForm = () => {
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>
-                  <strong>{booking.serviceType?.name}</strong> (Base Service Charge)
-                </td>
-                <td style={{ textAlign: 'right' }}>₹{baseServicePrice.toFixed(2)}</td>
-                <td style={{ textAlign: 'center', color: '#94a3b8', fontSize: '12px' }}>Included</td>
-              </tr>
+              {selectedServices.map((st) => (
+                <tr key={st._id}>
+                  <td>
+                    <strong>{st.name}</strong> (Base Service Charge)
+                  </td>
+                  <td style={{ textAlign: 'right' }}>₹{Number(st.basePrice).toFixed(2)}</td>
+                  <td style={{ textAlign: 'center', color: '#94a3b8', fontSize: '12px' }}>Included</td>
+                </tr>
+              ))}
               {extraItems.map((item, idx) => (
                 <tr key={idx}>
                   <td>{item.description}</td>

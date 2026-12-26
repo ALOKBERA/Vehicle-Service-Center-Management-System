@@ -25,7 +25,7 @@ The application covers 4 core modules and 3 user roles:
 
 - **Frontend**: React (Vite), React Router v7, Axios, Plain Vanilla CSS (flat design, no CSS frameworks or external component libraries).
 - **Backend**: Node.js, Express.js, Mongoose, JSON Web Tokens (`jsonwebtoken`), `bcryptjs`, `dotenv`, `cors`.
-- **Database**: MongoDB (Local `mongodb://127.0.0.1:27017/vscms` or configurable MongoDB Atlas via `.env`).
+- **Database**: MongoDB Atlas (Cloud Free Tier M0 cluster) via Mongoose, configurable via `MONGODB_URI` in `.env` (also supports local MongoDB).
 
 ---
 
@@ -118,7 +118,7 @@ VSCMS/
 
 ### Prerequisites
 - Node.js (v18 or newer)
-- MongoDB running locally on port `27017` or a MongoDB Atlas URI
+- A **MongoDB Atlas** cluster (Free Tier M0) with a database user and IP whitelisted under **Network Access** (or a local MongoDB instance on port `27017`)
 
 ### Step 1: Configure & Seed Backend Server
 1. Navigate to the `server` directory:
@@ -129,12 +129,13 @@ VSCMS/
    ```bash
    npm install
    ```
-3. Create `.env` file (or copy `.env.example`):
+3. Create `.env` file (or copy `.env.example`) and add your MongoDB Atlas connection string:
    ```env
    PORT=5000
-   MONGODB_URI=mongodb://127.0.0.1:27017/vscms
-   JWT_SECRET=vscms_secret_jwt_key_super_safe_2026
+   MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/vscms?retryWrites=true&w=majority
+   JWT_SECRET=your_jwt_secret_key_here
    ```
+   *(Note: Never commit `.env` to Git — it is already listed in `server/.gitignore`.)*
 4. Run the database seed script to populate sample admin, mechanics, customer, service types, and bookings:
    ```bash
    npm run seed

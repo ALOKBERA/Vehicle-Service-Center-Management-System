@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/axios';
 import StatusBadge from '../../components/StatusBadge';
+import { getBookingServicesLabel } from '../../utils/bookingServices';
 import Table from '../../components/Table';
 
 const MyJobs = () => {
@@ -73,7 +74,7 @@ const MyJobs = () => {
                 <div style={{ fontWeight: 600 }}>{job.customer?.name}</div>
                 <div style={{ fontSize: '12px', color: '#64748b' }}>{job.customer?.phone}</div>
               </td>
-              <td>{job.serviceType?.name}</td>
+              <td>{getBookingServicesLabel(job)}</td>
               <td>
                 <StatusBadge status={job.status} />
               </td>

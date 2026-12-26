@@ -15,7 +15,7 @@ const vehicleSchema = new mongoose.Schema({
   },
   type: {
     type: String,
-    enum: ['Car', 'Bike', 'Other'],
+    enum: ['Bike', 'Rickshaw', 'Car', 'Bus'],
     required: [true, 'Vehicle type is required'],
   },
   make: {

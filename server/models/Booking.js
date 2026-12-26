@@ -11,10 +11,16 @@ const bookingSchema = new mongoose.Schema({
     ref: 'Vehicle',
     required: true,
   },
+  serviceTypes: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'ServiceType',
+    },
+  ],
+  // Legacy single serviceType field kept optional for backwards compatibility
   serviceType: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'ServiceType',
-    required: true,
   },
   preferredDate: {
     type: Date,

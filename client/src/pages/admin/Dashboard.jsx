@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import StatusBadge from '../../components/StatusBadge';
+import { getBookingServicesLabel, getBookingBaseTotal } from '../../utils/bookingServices';
 import Table from '../../components/Table';
 
 const AdminDashboard = () => {
@@ -167,8 +168,8 @@ const AdminDashboard = () => {
                 </div>
               </td>
               <td>
-                <div style={{ fontWeight: 600 }}>{booking.serviceType?.name}</div>
-                <div style={{ fontSize: '12px', color: '#2563eb' }}>₹{booking.serviceType?.basePrice}</div>
+                <div style={{ fontWeight: 600 }}>{getBookingServicesLabel(booking)}</div>
+                <div style={{ fontSize: '12px', color: '#2563eb' }}>₹{getBookingBaseTotal(booking)}</div>
               </td>
               <td>
                 <StatusBadge status={booking.status} />

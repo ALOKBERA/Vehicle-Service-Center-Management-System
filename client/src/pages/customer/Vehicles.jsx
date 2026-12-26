@@ -113,7 +113,7 @@ const Vehicles = () => {
           </div>
           <h3 style={{ fontSize: '18px', fontWeight: 700, marginBottom: '6px' }}>No vehicles registered yet</h3>
           <p style={{ color: '#64748b', marginBottom: '20px', maxWidth: '400px', margin: '0 auto 20px' }}>
-            Add your car, motorcycle or other vehicle to book instant certified maintenance.
+            Add your bike, rickshaw, car, or bus to book certified maintenance.
           </p>
           <Link to="/customer/vehicles/new" className="btn">
             + Add Your First Vehicle

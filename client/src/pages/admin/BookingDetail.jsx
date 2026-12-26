@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '../../api/axios';
 import StatusBadge from '../../components/StatusBadge';
+import { getBookingServices, getBookingBaseTotal } from '../../utils/bookingServices';
 import FormField from '../../components/FormField';
 
 const AdminBookingDetail = () => {
@@ -185,10 +186,20 @@ const AdminBookingDetail = () => {
           </div>
 
           <div style={{ background: '#eff6ff', padding: '16px', borderRadius: '10px', border: '1px solid #bfdbfe' }}>
-            <div style={{ fontSize: '11px', textTransform: 'uppercase', color: '#1d4ed8', fontWeight: 700 }}>Service Booked</div>
-            <div style={{ fontWeight: 800, fontSize: '16px', color: '#1e3a8a' }}>{booking.serviceType?.name}</div>
-            <div style={{ fontSize: '13px', color: '#2563eb', fontWeight: 700 }}>Base Price: ₹{booking.serviceType?.basePrice}</div>
-            <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>{booking.serviceType?.description}</div>
+            <div style={{ fontSize: '11px', textTransform: 'uppercase', color: '#1d4ed8', fontWeight: 700 }}>
+              Services Booked ({getBookingServices(booking).length})
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '4px' }}>
+              {getBookingServices(booking).map((st) => (
+                <div key={st._id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', color: '#1e3a8a', fontWeight: 700 }}>
+                  <span>{st.name}</span>
+                  <span>₹{st.basePrice}</span>
+                </div>
+              ))}
+            </div>
+            <div style={{ fontSize: '13px', color: '#2563eb', fontWeight: 700, marginTop: '6px', borderTop: '1px dashed #93c5fd', paddingTop: '4px' }}>
+              Base Total: ₹{getBookingBaseTotal(booking)}
+            </div>
           </div>
         </div>
 

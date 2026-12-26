@@ -3,15 +3,33 @@ const Vehicle = require('../models/Vehicle');
 const ServiceType = require('../models/ServiceType');
 const User = require('../models/User');
 
+const populateBooking = (query) =>
+  query
+    .populate('vehicle')
+    .populate('serviceTypes')
+    .populate('serviceType')
+    .populate('customer', 'name email phone')
+    .populate('mechanic', 'name phone email');
+
 // @desc    Create a new booking
 // @route   POST /api/bookings
 // @access  Private (Customer)
 const createBooking = async (req, res) => {
   try {
-    const { vehicleId, serviceTypeId, preferredDate, notes } = req.body;
+    const { vehicleId, serviceTypeIds, serviceTypeId, preferredDate, notes } = req.body;
 
-    if (!vehicleId || !serviceTypeId || !preferredDate) {
-      return res.status(400).json({ message: 'Vehicle, service type, and preferred date are required.' });
+    // Support array of serviceTypeIds (or fallback single serviceTypeId)
+    const rawIds = Array.isArray(serviceTypeIds)
+      ? serviceTypeIds
+      : serviceTypeId
+        ? [serviceTypeId]
+        : [];
+    const uniqueIds = [...new Set(rawIds.filter(Boolean).map((id) => id.toString()))];
+
+    if (!vehicleId || uniqueIds.length === 0 || !preferredDate) {
+      return res.status(400).json({
+        message: 'Vehicle, at least one service package, and preferred date are required.',
+      });
     }
 
     // Validate vehicle ownership
@@ -20,10 +38,17 @@ const createBooking = async (req, res) => {
       return res.status(400).json({ message: 'Selected vehicle does not belong to you or does not exist.' });
     }
 
-    // Validate service type
-    const serviceType = await ServiceType.findById(serviceTypeId);
-    if (!serviceType) {
-      return res.status(400).json({ message: 'Selected service type does not exist.' });
+    // Validate all selected service types exist and match the vehicle's type
+    const serviceTypes = await ServiceType.find({ _id: { $in: uniqueIds } });
+    if (serviceTypes.length !== uniqueIds.length) {
+      return res.status(400).json({ message: 'One or more selected service packages do not exist.' });
+    }
+
+    const mismatched = serviceTypes.find((st) => st.vehicleType !== vehicle.type);
+    if (mismatched) {
+      return res.status(400).json({
+        message: `Service "${mismatched.name}" is for ${mismatched.vehicleType}, not ${vehicle.type}.`,
+      });
     }
 
     // Validate date cannot be in past (compare start of day)
@@ -38,7 +63,7 @@ const createBooking = async (req, res) => {
     const booking = await Booking.create({
       customer: req.user._id,
       vehicle: vehicle._id,
-      serviceType: serviceType._id,
+      serviceTypes: serviceTypes.map((st) => st._id),
       preferredDate: bookingDate,
       notes: notes ? notes.trim() : '',
       status: 'Pending',
@@ -50,10 +75,7 @@ const createBooking = async (req, res) => {
       ],
     });
 
-    const populated = await Booking.findById(booking._id)
-      .populate('vehicle')
-      .populate('serviceType')
-      .populate('customer', 'name email phone');
+    const populated = await populateBooking(Booking.findById(booking._id));
 
     return res.status(201).json({
       message: 'Service booked successfully.',
@@ -85,12 +107,7 @@ const getBookings = async (req, res) => {
       query.status = status;
     }
 
-    const bookings = await Booking.find(query)
-      .populate('vehicle')
-      .populate('serviceType')
-      .populate('customer', 'name email phone')
-      .populate('mechanic', 'name phone email')
-      .sort({ createdAt: -1 });
+    const bookings = await populateBooking(Booking.find(query)).sort({ createdAt: -1 });
 
     return res.json(bookings);
   } catch (error) {
@@ -104,11 +121,7 @@ const getBookings = async (req, res) => {
 // @access  Private
 const getBookingById = async (req, res) => {
   try {
-    const booking = await Booking.findById(req.params.id)
-      .populate('vehicle')
-      .populate('serviceType')
-      .populate('customer', 'name email phone')
-      .populate('mechanic', 'name phone email');
+    const booking = await populateBooking(Booking.findById(req.params.id));
 
     if (!booking) {
       return res.status(404).json({ message: 'Booking not found.' });
@@ -157,11 +170,7 @@ const cancelBooking = async (req, res) => {
 
     await booking.save();
 
-    const populated = await Booking.findById(booking._id)
-      .populate('vehicle')
-      .populate('serviceType')
-      .populate('customer', 'name email phone')
-      .populate('mechanic', 'name phone email');
+    const populated = await populateBooking(Booking.findById(booking._id));
 
     return res.json({
       message: 'Booking cancelled successfully.',
@@ -207,11 +216,7 @@ const assignMechanic = async (req, res) => {
 
     await booking.save();
 
-    const populated = await Booking.findById(booking._id)
-      .populate('vehicle')
-      .populate('serviceType')
-      .populate('customer', 'name email phone')
-      .populate('mechanic', 'name phone email');
+    const populated = await populateBooking(Booking.findById(booking._id));
 
     return res.json({
       message: 'Mechanic assigned successfully.',
@@ -264,11 +269,7 @@ const updateStatus = async (req, res) => {
 
     await booking.save();
 
-    const populated = await Booking.findById(booking._id)
-      .populate('vehicle')
-      .populate('serviceType')
-      .populate('customer', 'name email phone')
-      .populate('mechanic', 'name phone email');
+    const populated = await populateBooking(Booking.findById(booking._id));
 
     return res.json({
       message: `Status updated to ${status}.`,
